@@ -1,0 +1,1456 @@
+<UserControl x:Class="AICompanion.App.Views.EnhancedLiveMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource MeshGradientBackground}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header with View Mode Toggle -->
+        <Grid Grid.Row="0" Margin="0,0,0,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Title -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <TextBlock Text="📺 Live Monitor" FontSize="28" FontWeight="Bold"
+                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                <Border Background="#E74C3C" CornerRadius="12" Padding="8,3" Margin="15,0,0,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="8" Height="8" Fill="White" Margin="0,0,5,0"/>
+                        <TextBlock Text="LIVE" FontSize="11" Foreground="White" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- View Mode Toggle -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="View:" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}"
+                          VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <RadioButton x:Name="RbGridView" Content="🔲 Grid" GroupName="MonitorView"
+                            IsChecked="True" Checked="ViewMode_Changed" Tag="Grid"
+                            Padding="10,5" Margin="0,0,8,0" FontSize="13" Cursor="Hand"/>
+                <RadioButton x:Name="RbTabsView" Content="📑 Tabs" GroupName="MonitorView"
+                            Checked="ViewMode_Changed" Tag="Tabs"
+                            Padding="10,5" FontSize="13" Cursor="Hand"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Control Panel -->
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                Padding="15" CornerRadius="8" Margin="0,0,0,15"
+                Effect="{StaticResource Elevation2}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Playback Controls -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <Button x:Name="BtnRecord" Content="⏺️" Click="Record_Click" ToolTip="Start Recording"
+                            Width="40" Height="40" Background="#E74C3C" Foreground="White"
+                            BorderThickness="0" FontSize="18" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnPlay" Content="▶️" Click="Play_Click" ToolTip="Play"
+                            Width="40" Height="40" Background="#27AE60" Foreground="White"
+                            BorderThickness="0" FontSize="18" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnPause" Content="⏸️" Click="Pause_Click" ToolTip="Pause"
+                            Width="40" Height="40" Background="#F39C12" Foreground="White"
+                            BorderThickness="0" FontSize="18" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnStop" Content="⏹️" Click="Stop_Click" ToolTip="Stop"
+                            Width="40" Height="40" Background="#95A5A6" Foreground="White"
+                            BorderThickness="0" FontSize="18" Cursor="Hand" Margin="0,0,20,0"/>
+                </StackPanel>
+
+                <!-- Timeline Scrubber -->
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Slider x:Name="TimelineSlider" Grid.Row="0" Minimum="0" Maximum="100"
+                            Value="0" TickFrequency="10" IsSnapToTickEnabled="False"
+                            ValueChanged="Timeline_ValueChanged"/>
+
+                    <Grid Grid.Row="1" Margin="0,5,0,0">
+                        <TextBlock x:Name="TxtCurrentTime" Text="00:00:00" FontSize="11"
+                                  Foreground="{DynamicResource TextSecondaryBrush}"
+                                  HorizontalAlignment="Left"/>
+                        <TextBlock x:Name="TxtDuration" Text="00:00:00" FontSize="11"
+                                  Foreground="{DynamicResource TextSecondaryBrush}"
+                                  HorizontalAlignment="Right"/>
+                    </Grid>
+                </Grid>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="🔖 Bookmark" Click="Bookmark_Click"
+                            Padding="12,8" Background="{DynamicResource PrimaryBrush}" Foreground="White"
+                            BorderThickness="0" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button Content="📥 Export" Click="Export_Click"
+                            Padding="12,8" Background="#3498DB" Foreground="White"
+                            BorderThickness="0" FontSize="13" Cursor="Hand" Margin="0,0,8,0"/>
+                    <Button Content="⚙️" Click="Settings_Click" ToolTip="Monitor Settings"
+                            Width="40" Height="40" Background="#7F8C8D" Foreground="White"
+                            BorderThickness="0" FontSize="18" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Content Area -->
+        <Grid Grid.Row="2">
+            <!-- Grid View (3x4 = 12 workers) -->
+            <Grid x:Name="GridViewPanel" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Worker 1 -->
+                <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="0,0,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker1_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Worker Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker1.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker1Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker1Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker1.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker1Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Activity Stream -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker1Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 2 -->
+                <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,0,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker2_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker2.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker2Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker2Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker2.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker2Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker2Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 3 -->
+                <Border Grid.Row="0" Grid.Column="2" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,0,0,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker3_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker3.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker3Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker3Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker3.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker3Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker3Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 4 -->
+                <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="0,4,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker4_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker4.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker4Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker4Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker4.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker4Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker4Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 5 -->
+                <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker5_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker5.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker5Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker5Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker5.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker5Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker5Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 6 -->
+                <Border Grid.Row="1" Grid.Column="2" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,0,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker6_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker6.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker6Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker6Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker6.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker6Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker6Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 7 -->
+                <Border Grid.Row="2" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="0,4,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker7_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker7.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker7Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker7Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker7.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker7Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker7Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 8 -->
+                <Border Grid.Row="2" Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,4,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker8_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker8.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker8Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker8Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker8.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker8Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker8Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 9 -->
+                <Border Grid.Row="2" Grid.Column="2" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,0,8" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker9_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker9.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker9Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker9Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker9.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker9Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker9Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 10 -->
+                <Border Grid.Row="3" Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="0,4,4,0" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker10_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker10.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker10Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker10Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker10.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker10Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker10Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 11 -->
+                <Border Grid.Row="3" Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,4,0" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker11_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker11.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker11Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker11Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker11.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker11Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker11Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Worker 12 -->
+                <Border Grid.Row="3" Grid.Column="2" Background="{DynamicResource SurfaceBrush}"
+                        CornerRadius="8" Margin="4,4,0,0" Padding="12"
+                        Effect="{StaticResource Elevation2}"
+                        Cursor="Hand" MouseLeftButtonDown="Worker12_Click"
+                        ToolTip="Click to open detailed monitor">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Worker12.CombinedEmoji, FallbackValue='🤖'}" FontSize="20" Margin="0,0,8,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker12Name}" FontWeight="SemiBold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker12Status}" FontSize="11"
+                                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Border Background="{Binding Worker12.StatusColor, FallbackValue='#95A5A6'}" CornerRadius="4" Padding="6,2"
+                                   HorizontalAlignment="Right" VerticalAlignment="Top">
+                                <TextBlock Text="{Binding Worker12Status, FallbackValue=IDLE}"
+                                          FontSize="10" Foreground="White" FontWeight="Bold"/>
+                            </Border>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker12Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,4" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4" BorderThickness="0,0,0,1"
+                                               BorderBrush="{DynamicResource DividerBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="10" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,8,0" VerticalAlignment="Top"/>
+
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="11" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Tabs View -->
+            <TabControl x:Name="TabsViewPanel" Visibility="Collapsed"
+                       Background="Transparent" BorderThickness="0">
+
+                <!-- All Workers Combined Tab -->
+                <TabItem Header="All Workers">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="10">
+                            <TextBlock Text="All Active Workers" FontSize="18" FontWeight="Bold"
+                                      Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+
+                            <!-- Worker 1 Section -->
+                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,5">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker1Name}" FontWeight="SemiBold" FontSize="14"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <ItemsControl ItemsSource="{Binding Worker1Activities}" MaxHeight="200">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DisplayText}" FontSize="11" Margin="0,2"
+                                                          Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Workers 2-12 would follow same pattern -->
+                            <TextBlock Text="Switch to individual tabs to see detailed worker views"
+                                      FontSize="11" Margin="10,20,10,10" TextAlignment="Center"
+                                      Foreground="{DynamicResource TextTertiaryBrush}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- Worker 1 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker1.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker1Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Worker Header -->
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker1Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker1Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker1Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- Activity Stream -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker1Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}"
+                                               CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}"
+                                                          FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}"
+                                                          Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}"
+                                                          FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 2 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker2.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker2Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker2Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker2Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker2Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker2Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 3 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker3.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker3Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker3Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker3Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker3Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker3Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 4 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker4.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker4Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker4Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker4Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker4Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker4Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 5 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker5.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker5Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker5Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker5Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker5Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker5Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 6 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker6.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker6Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker6Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker6Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker6Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker6Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 7 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker7.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker7Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker7Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker7Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker7Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker7Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 8 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker8.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker8Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker8Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker8Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker8Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker8Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 9 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker9.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker9Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker9Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker9Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker9Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker9Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 10 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker10.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker10Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker10Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker10Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker10Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker10Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 11 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker11.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker11Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker11Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker11Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker11Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker11Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+
+                <!-- Worker 12 Tab -->
+                <TabItem>
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Worker12.CombinedEmoji, FallbackValue='🤖'}" Margin="0,0,5,0"/>
+                            <TextBlock Text="{Binding Worker12Name}"/>
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Grid Background="{DynamicResource SurfaceBrush}" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Worker12Name}" FontSize="18" FontWeight="Bold"
+                                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="{Binding Worker12Status}" FontSize="12"
+                                              Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <Button Content="Open Detailed Monitor" HorizontalAlignment="Right"
+                                       Click="Worker12Button_Click" Padding="10,5"/>
+                            </Grid>
+                        </Border>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Worker12Activities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="12,8" Margin="0,2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding FormattedTime}" FontSize="11" FontFamily="Consolas"
+                                                          Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayText}" FontSize="12" TextWrapping="Wrap"
+                                                          Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Grid>
+    </Grid>
+</UserControl>

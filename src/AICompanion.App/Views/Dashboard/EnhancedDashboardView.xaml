@@ -1,0 +1,56 @@
+<UserControl x:Class="AICompanion.App.Views.Dashboard.EnhancedDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dashboard="clr-namespace:AICompanion.App.Views.Dashboard"
+             xmlns:viewmodels="clr-namespace:AICompanion.App.ViewModels">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="20"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Hero Section with Quick Stats -->
+            <dashboard:HeroSection Grid.Row="0"
+                                   DataContext="{Binding}"/>
+
+            <!-- Widgets Grid -->
+            <Grid Grid.Row="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="15"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Row 1: Recent Projects (full width) -->
+                <dashboard:RecentProjectsWidget Grid.Row="0"/>
+
+                <!-- Row 2: Two columns -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="15"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="15"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Activity Feed (left, top) -->
+                    <dashboard:ActivityFeedWidget Grid.Row="0" Grid.Column="0"/>
+
+                    <!-- Performance Metrics (right, top) -->
+                    <dashboard:PerformanceMetricsWidget Grid.Row="0" Grid.Column="2"/>
+
+                    <!-- System Health (left, bottom - spans both columns for compact design) -->
+                    <dashboard:SystemHealthWidget Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"/>
+                </Grid>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

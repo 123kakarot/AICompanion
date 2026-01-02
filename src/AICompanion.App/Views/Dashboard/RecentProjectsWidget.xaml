@@ -1,0 +1,197 @@
+<UserControl x:Class="AICompanion.App.Views.Dashboard.RecentProjectsWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:viewmodels="clr-namespace:AICompanion.App.ViewModels"
+             xmlns:converters="clr-namespace:AICompanion.App.Converters">
+
+    <UserControl.Resources>
+        <!-- Converters -->
+        <converters:ProgressWidthConverter x:Key="ProgressWidthConverter"/>
+
+        <!-- Project Item Style -->
+        <Style x:Key="ProjectItem" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource BackgroundSecondaryBrush}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Status Badge Style -->
+        <Style x:Key="StatusBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource SurfaceBrush}"
+            CornerRadius="12"
+            Padding="20"
+            Effect="{StaticResource Elevation2}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Recent Projects"
+                               FontSize="18"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Latest active projects"
+                               FontSize="11"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="1"
+                        Content="View All →"
+                        Style="{StaticResource SecondaryButton}"
+                        FontSize="11"
+                        Padding="12,6"
+                        Click="ViewAllProjects_Click"/>
+            </Grid>
+
+            <!-- Projects List -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          MaxHeight="300">
+                <ItemsControl x:Name="ProjectsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type viewmodels:ProjectViewModel}">
+                            <Border Style="{StaticResource ProjectItem}"
+                                    MouseLeftButtonDown="ProjectItem_Click">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Project Name & Status -->
+                                    <Grid Grid.Row="0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Name}"
+                                                   FontSize="14"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                                        <Border Grid.Column="1"
+                                                Style="{StaticResource StatusBadge}">
+                                            <Border.Background>
+                                                <SolidColorBrush Color="{Binding StatusColor}" Opacity="0.2"/>
+                                            </Border.Background>
+                                            <TextBlock Text="{Binding StatusText}"
+                                                       FontSize="10"
+                                                       FontWeight="Medium">
+                                                <TextBlock.Foreground>
+                                                    <SolidColorBrush Color="{Binding StatusColor}"/>
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Description -->
+                                    <TextBlock Grid.Row="1"
+                                               Text="{Binding Description}"
+                                               FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               MaxHeight="40"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,5,0,8"/>
+
+                                    <!-- Progress Bar -->
+                                    <Grid Grid.Row="2">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0"
+                                                Height="6"
+                                                CornerRadius="3"
+                                                Background="{DynamicResource MeshGradientBackground}"
+                                                Margin="0,0,10,0">
+                                            <Border CornerRadius="3"
+                                                    HorizontalAlignment="Left">
+                                                <Border.Width>
+                                                    <MultiBinding Converter="{StaticResource ProgressWidthConverter}">
+                                                        <Binding Path="Progress"/>
+                                                        <Binding RelativeSource="{RelativeSource AncestorType=Border}" Path="ActualWidth"/>
+                                                    </MultiBinding>
+                                                </Border.Width>
+                                                <Border.Background>
+                                                    <SolidColorBrush Color="{Binding StatusColor}"/>
+                                                </Border.Background>
+                                            </Border>
+                                        </Border>
+
+                                        <TextBlock Grid.Column="1"
+                                                   FontSize="10"
+                                                   FontWeight="Medium"
+                                                   Foreground="{DynamicResource TextTertiaryBrush}">
+                                            <Run Text="{Binding Progress, Mode=OneWay}"/><Run Text="%"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Empty State -->
+            <StackPanel Grid.Row="1"
+                        x:Name="EmptyState"
+                        Visibility="Collapsed"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Margin="0,40">
+                <TextBlock Text="📁"
+                           FontSize="48"
+                           HorizontalAlignment="Center"
+                           Opacity="0.3"/>
+                <TextBlock Text="No recent projects"
+                           FontSize="14"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           HorizontalAlignment="Center"
+                           Margin="0,10,0,0"/>
+            </StackPanel>
+
+            <!-- Footer -->
+            <Border Grid.Row="2"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,10,0,0"
+                    Margin="0,10,0,0">
+                <TextBlock FontSize="10"
+                           Foreground="{DynamicResource TextTertiaryBrush}"
+                           HorizontalAlignment="Right">
+                    <Run Text="Last updated:"/>
+                    <Run x:Name="LastUpdatedText" Text="Just now"/>
+                </TextBlock>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,0 +1,80 @@
+<Window x:Class="AICompanion.App.Views.AiWorkerDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AI Worker Details" Height="600" Width="900"
+        WindowStartupLocation="CenterOwner">
+    <Grid Background="#ECF0F1">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+                <!-- Header -->
+                <Border Background="{DynamicResource MeshGradientBackground}" Padding="20" CornerRadius="10" Margin="0,0,0,15">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="🤖" FontSize="48" Margin="0,0,20,0"/>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock x:Name="TxtName" Text="Worker Name" FontSize="24" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtWorkerId" Text="ID: " FontSize="14" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtTeam" Text="Team: " FontSize="14" Foreground="#7F8C8D"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Status Cards -->
+                <Grid Margin="0,0,0,15">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Background="{DynamicResource MeshGradientBackground}" Padding="15" CornerRadius="10" Margin="0,0,7,0">
+                        <StackPanel>
+                            <TextBlock Text="Status" FontSize="12" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtStatus" Text="Active" FontSize="20" FontWeight="Bold" Foreground="#27AE60"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="1" Background="{DynamicResource MeshGradientBackground}" Padding="15" CornerRadius="10" Margin="7,0">
+                        <StackPanel>
+                            <TextBlock Text="Energy Level" FontSize="12" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtEnergy" Text="85%" FontSize="20" FontWeight="Bold" Foreground="#3498DB"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="{DynamicResource MeshGradientBackground}" Padding="15" CornerRadius="10" Margin="7,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Tasks Completed" FontSize="12" Foreground="#7F8C8D"/>
+                            <TextBlock x:Name="TxtCompleted" Text="0" FontSize="20" FontWeight="Bold" Foreground="#E74C3C"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Current Task -->
+                <Border Background="{DynamicResource MeshGradientBackground}" Padding="20" CornerRadius="10" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="📝 Current Task" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="TxtCurrentTask" Text="No task assigned" TextWrapping="Wrap" FontSize="14"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activity Log -->
+                <Border Background="{DynamicResource MeshGradientBackground}" Padding="20" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Text="📊 Activity Log" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+                        <ListBox x:Name="ActivityLog" BorderThickness="0" Background="Transparent" Height="200">
+                            <ListBoxItem Content="🟢 09:00 AM - Started work session"/>
+                            <ListBoxItem Content="📝 09:15 AM - Reviewing code changes"/>
+                            <ListBoxItem Content="💻 10:30 AM - Implementing feature X"/>
+                            <ListBoxItem Content="✅ 11:45 AM - Completed code review"/>
+                            <ListBoxItem Content="🔄 01:00 PM - Running tests"/>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

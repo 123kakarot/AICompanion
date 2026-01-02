@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AICompanion Dashboard Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #F5F7FA;
+            color: #0F172A;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #1E293B;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 12px;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            padding: 0 12px 24px;
+            border-bottom: 1px solid #2D3748;
+        }
+
+        .robot-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .brand-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .brand-text p {
+            font-size: 10px;
+            color: #94A3B8;
+        }
+
+        .nav-section {
+            flex: 1;
+            padding-top: 24px;
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #64748B;
+            padding: 0 16px 12px;
+        }
+
+        .nav-button {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin: 2px 8px;
+            border-radius: 8px;
+            color: #94A3B8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-button:hover {
+            background: #2D3748;
+            color: #E2E8F0;
+        }
+
+        .nav-button.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .nav-button .icon {
+            font-size: 16px;
+            margin-right: 12px;
+        }
+
+        .user-profile {
+            background: #0F172A;
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            margin-right: 12px;
+        }
+
+        .user-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .user-info p {
+            font-size: 11px;
+            color: #94A3B8;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            padding: 32px;
+            border-bottom: 1px solid #E2E8F0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+
+        .welcome p {
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #F1F5F9;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+        }
+
+        /* Stats Row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.06);
+            transition: box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            box-shadow: 0 0 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.total { color: #0F172A; }
+        .stat-value.pending { color: #FF9800; }
+        .stat-value.completed { color: #10B981; }
+        .stat-value.workers { color: #667eea; }
+
+        .stat-subtitle {
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        .stat-trend {
+            color: #10B981;
+            font-weight: 600;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 0 16px rgba(0,0,0,0.06);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .card-action {
+            font-size: 12px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Worker Card */
+        .worker-item {
+            background: #F1F5F9;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .worker-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .worker-info {
+            flex: 1;
+        }
+
+        .worker-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 2px;
+        }
+
+        .worker-team {
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .energy-bar {
+            height: 4px;
+            background: #E2E8F0;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            height: 100%;
+            background: #10B981;
+            transition: width 0.3s;
+        }
+
+        .worker-status {
+            background: #10B981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Task Card */
+        .task-item {
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: background 0.2s;
+            cursor: pointer;
+        }
+
+        .task-item:hover {
+            background: #F1F5F9;
+        }
+
+        .priority-bar {
+            width: 4px;
+            height: 40px;
+            border-radius: 2px;
+        }
+
+        .priority-bar.high { background: #EF4444; }
+        .priority-bar.medium { background: #FF9800; }
+        .priority-bar.low { background: #10B981; }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0F172A;
+            margin-bottom: 6px;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .task-badge {
+            background: #E0E7FF;
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .task-deadline {
+            font-size: 11px;
+            color: #94A3B8;
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .activity-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 6px;
+        }
+
+        .activity-dot.success { background: #10B981; }
+        .activity-dot.pending { background: #FF9800; }
+        .activity-dot.error { background: #EF4444; }
+
+        .activity-content p {
+            font-size: 13px;
+            color: #0F172A;
+            margin-bottom: 4px;
+        }
+
+        .activity-time {
+            font-size: 11px;
+            color: #94A3B8;
+        }
+
+        /* Performance Metrics */
+        .metric-item {
+            margin-bottom: 16px;
+        }
+
+        .metric-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .metric-value {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #E2E8F0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        .progress-fill.success { background: #10B981; }
+        .progress-fill.primary { background: linear-gradient(90deg, #667eea, #764ba2); }
+        .progress-fill.warning { background: #FF9800; }
+
+        /* Floating Chat Button */
+        .floating-chat {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .floating-chat:hover {
+            transform: scale(1.1);
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #F5F7FA;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="robot-icon">🤖</div>
+                <div class="brand-text">
+                    <h1>AICompanion</h1>
+                    <p>v2.0</p>
+                </div>
+            </div>
+
+            <nav class="nav-section">
+                <div class="nav-label">MAIN MENU</div>
+                <a href="#" class="nav-button active">
+                    <span class="icon">📊</span>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-button">
+                    <span class="icon">🤖</span>
+                    AI Workers
+                </a>
+                <a href="#" class="nav-button">
+                    <span class="icon">📋</span>
+                    Tasks
+                </a>
+                <a href="#" class="nav-button">
+                    <span class="icon">📁</span>
+                    Projects
+                </a>
+                <a href="#" class="nav-button">
+                    <span class="icon">📡</span>
+                    Live Monitor
+                </a>
+
+                <div class="nav-label" style="margin-top: 24px;">SETTINGS</div>
+                <a href="#" class="nav-button">
+                    <span class="icon">⚙️</span>
+                    Settings
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="user-avatar">AI</div>
+                <div class="user-info">
+                    <h3>AI Assistant</h3>
+                    <p>Awake</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="welcome">
+                    <h2>Welcome back!</h2>
+                    <p>Here's what's happening with your projects today.</p>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn-primary">+ New Task</button>
+                    <button class="btn-secondary">Assign Worker</button>
+                    <button class="btn-secondary">Chat with AI</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Tasks</div>
+                        <div class="stat-value total">24</div>
+                        <div class="stat-subtitle">
+                            <span class="stat-trend">↑ 12%</span> from last week
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Pending</div>
+                        <div class="stat-value pending">8</div>
+                        <div class="stat-subtitle">2 high priority</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Completed</div>
+                        <div class="stat-value completed">14</div>
+                        <div class="stat-subtitle">58% success rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Active Workers</div>
+                        <div class="stat-value workers">3/12</div>
+                        <div class="stat-subtitle">75% capacity</div>
+                    </div>
+                </div>
+
+                <!-- Main Grid -->
+                <div class="main-grid">
+                    <!-- Left Column -->
+                    <div>
+                        <!-- AI Workers Status -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h3 class="card-title">🤖 AI Workers Status</h3>
+                                <a href="#" class="card-action">View All →</a>
+                            </div>
+                            <div class="worker-item">
+                                <div class="worker-avatar">BE</div>
+                                <div class="worker-info">
+                                    <div class="worker-name">BE-DEV-01 ⭐</div>
+                                    <div class="worker-team">Backend Development</div>
+                                    <div class="energy-bar">
+                                        <div class="energy-fill" style="width: 85%;"></div>
+                                    </div>
+                                </div>
+                                <div class="worker-status">Available</div>
+                            </div>
+                            <div class="worker-item">
+                                <div class="worker-avatar" style="background: linear-gradient(135deg, #FF9800, #FFB74D);">FS</div>
+                                <div class="worker-info">
+                                    <div class="worker-name">FS-DEV-01 ⭐</div>
+                                    <div class="worker-team">Full-Stack Development</div>
+                                    <div class="energy-bar">
+                                        <div class="energy-fill" style="width: 45%; background: #FF9800;"></div>
+                                    </div>
+                                </div>
+                                <div class="worker-status" style="background: #FF9800;">Busy</div>
+                            </div>
+                            <div class="worker-item">
+                                <div class="worker-avatar" style="background: linear-gradient(135deg, #10B981, #38ef7d);">SP</div>
+                                <div class="worker-info">
+                                    <div class="worker-name">SUPPORT-01 ⭐</div>
+                                    <div class="worker-team">Support & Quality</div>
+                                    <div class="energy-bar">
+                                        <div class="energy-fill" style="width: 92%;"></div>
+                                    </div>
+                                </div>
+                                <div class="worker-status">Available</div>
+                            </div>
+                        </div>
+
+                        <!-- Task Queue -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📋 Task Queue</h3>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="#" class="card-action">Pending</a>
+                                    <a href="#" class="card-action">In Progress</a>
+                                    <a href="#" class="card-action">All →</a>
+                                </div>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-bar high"></div>
+                                <div class="task-info">
+                                    <div class="task-title">Fix authentication bug in login flow</div>
+                                    <div class="task-meta">
+                                        <span class="task-badge">Bug Fix</span>
+                                        <span class="task-deadline">Due tomorrow</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-bar medium"></div>
+                                <div class="task-info">
+                                    <div class="task-title">Implement user profile dashboard</div>
+                                    <div class="task-meta">
+                                        <span class="task-badge">Feature</span>
+                                        <span class="task-deadline">Due in 3 days</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-bar low"></div>
+                                <div class="task-info">
+                                    <div class="task-title">Update API documentation</div>
+                                    <div class="task-meta">
+                                        <span class="task-badge">Documentation</span>
+                                        <span class="task-deadline">Due next week</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="task-item">
+                                <div class="priority-bar medium"></div>
+                                <div class="task-info">
+                                    <div class="task-title">Optimize database query performance</div>
+                                    <div class="task-meta">
+                                        <span class="task-badge">Backend</span>
+                                        <span class="task-deadline">Due in 5 days</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div>
+                        <!-- Recent Activity -->
+                        <div class="card" style="margin-bottom: 24px;">
+                            <div class="card-header">
+                                <h3 class="card-title">📡 Recent Activity</h3>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot success"></div>
+                                <div class="activity-content">
+                                    <p>BE-DEV-02 completed "Database migration"</p>
+                                    <div class="activity-time">2 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot pending"></div>
+                                <div class="activity-content">
+                                    <p>FS-DEV-01 started working on "User dashboard"</p>
+                                    <div class="activity-time">15 minutes ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot success"></div>
+                                <div class="activity-content">
+                                    <p>New task "API optimization" assigned to BE-DEV-01</p>
+                                    <div class="activity-time">1 hour ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot error"></div>
+                                <div class="activity-content">
+                                    <p>SUPPORT-03 reported issue in authentication module</p>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <div class="activity-dot success"></div>
+                                <div class="activity-content">
+                                    <p>FS-DEV-02 deployed feature to staging</p>
+                                    <div class="activity-time">3 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Metrics -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">📈 Performance</h3>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-header">
+                                    <span class="metric-label">Success Rate</span>
+                                    <span class="metric-value" style="color: #10B981;">85%</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill success" style="width: 85%;"></div>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-header">
+                                    <span class="metric-label">Avg. Completion</span>
+                                    <span class="metric-value" style="color: #667eea;">2.4h</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill primary" style="width: 60%;"></div>
+                                </div>
+                            </div>
+                            <div class="metric-item">
+                                <div class="metric-header">
+                                    <span class="metric-label">Tasks This Week</span>
+                                    <span class="metric-value" style="color: #FF9800;">47</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill warning" style="width: 95%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Floating Chat Button -->
+        <div class="floating-chat">💬</div>
+    </div>
+</body>
+</html>

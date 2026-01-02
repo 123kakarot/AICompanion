@@ -1,0 +1,326 @@
+<UserControl x:Class="AICompanion.App.Views.ProjectManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="clr-namespace:AICompanion.App.Views.Components"
+             Background="{DynamicResource AppBackground}">
+
+    <UserControl.Resources>
+        <!-- Stat Card Style -->
+        <Style x:Key="SmallStatCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBackground}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="20"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Opacity="0.25" Color="#000000" Direction="270"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Action Button Style -->
+        <Style x:Key="ViewModeButton" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryGradient}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,24">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Title -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="📁 Project Management"
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="Organize projects, teams, and workflows"
+                               FontSize="14"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Right: Action Buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="+ New Project"
+                            Style="{DynamicResource PrimaryButton}"
+                            Click="NewProject_Click"
+                            Margin="0,0,12,0"/>
+                    <Button Content="⚡ Quick Task"
+                            Style="{DynamicResource SecondaryButton}"
+                            Click="QuickTask_Click"
+                            Margin="0,0,12,0"/>
+                    <Button Content="🔄 Refresh"
+                            Style="{DynamicResource SecondaryButton}"
+                            Click="Refresh_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Stats Bar -->
+            <Grid Grid.Row="1" Margin="0,0,0,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Active Projects Card -->
+                <Border Grid.Column="0" Style="{StaticResource SmallStatCard}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="Active Projects"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="TxtActiveCount"
+                                   Text="0"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SuccessBrush}"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Teams Working Card -->
+                <Border Grid.Column="1" Style="{StaticResource SmallStatCard}" Margin="6,0">
+                    <StackPanel>
+                        <TextBlock Text="Teams Working"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="TxtTeamsCount"
+                                   Text="0"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryBrush}"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Code Repositories Card -->
+                <Border Grid.Column="2" Style="{StaticResource SmallStatCard}" Margin="6,0">
+                    <StackPanel>
+                        <TextBlock Text="Code Repositories"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="TxtReposCount"
+                                   Text="0"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource ErrorBrush}"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tasks Linked Card -->
+                <Border Grid.Column="3" Style="{StaticResource SmallStatCard}" Margin="12,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Tasks Linked"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                        <TextBlock x:Name="TxtTasksCount"
+                                   Text="0"
+                                   FontSize="28"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource WarningBrush}"
+                                   Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- View Mode Selector -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
+                    <TextBlock Text="View:"
+                               FontSize="14"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               VerticalAlignment="Center"
+                               Margin="0,0,12,0"/>
+                    <RadioButton x:Name="RbGridView"
+                                 Content="📊 Grid"
+                                 GroupName="ViewMode"
+                                 IsChecked="True"
+                                 Checked="ViewMode_Changed"
+                                 Tag="Grid"
+                                 Style="{StaticResource ViewModeButton}"
+                                 Margin="0,0,8,0"/>
+                    <RadioButton x:Name="RbListView"
+                                 Content="📝 List"
+                                 GroupName="ViewMode"
+                                 Checked="ViewMode_Changed"
+                                 Tag="List"
+                                 Style="{StaticResource ViewModeButton}"
+                                 Margin="0,0,8,0"/>
+                    <RadioButton x:Name="RbKanbanView"
+                                 Content="📋 Kanban"
+                                 GroupName="ViewMode"
+                                 Checked="ViewMode_Changed"
+                                 Tag="Kanban"
+                                 Style="{StaticResource ViewModeButton}"
+                                 Margin="0,0,8,0"/>
+                    <RadioButton x:Name="RbTimelineView"
+                                 Content="📅 Timeline"
+                                 GroupName="ViewMode"
+                                 Checked="ViewMode_Changed"
+                                 Tag="Timeline"
+                                 Style="{StaticResource ViewModeButton}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Content Area -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource SurfaceBackground}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="0">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="6" Opacity="0.3" Color="#000000" Direction="270"/>
+                </Border.Effect>
+                <Grid>
+                    <!-- Projects DataGrid (Grid View) -->
+                    <DataGrid x:Name="ProjectsGrid"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False"
+                              RowHeight="56"
+                              GridLinesVisibility="None"
+                              Background="Transparent"
+                              HeadersVisibility="Column"
+                              SelectionMode="Single"
+                              BorderThickness="0"
+                              Padding="20">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+                                <Setter Property="FontSize" Value="12"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Padding" Value="12,16"/>
+                                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource ElevatedBackground}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Project Name"
+                                                Binding="{Binding Name}"
+                                                Width="250"
+                                                FontWeight="SemiBold"
+                                                FontSize="14"/>
+                            <DataGridTextColumn Header="Team"
+                                                Binding="{Binding TeamDisplay}"
+                                                Width="150"
+                                                FontSize="13"/>
+                            <DataGridTextColumn Header="Status"
+                                                Binding="{Binding StatusDisplay}"
+                                                Width="100"
+                                                FontSize="13"/>
+                            <DataGridTextColumn Header="Priority"
+                                                Binding="{Binding PriorityDisplay}"
+                                                Width="100"
+                                                FontSize="13"/>
+                            <DataGridTextColumn Header="Tasks"
+                                                Binding="{Binding TaskCount}"
+                                                Width="80"
+                                                FontSize="13"/>
+                            <DataGridTextColumn Header="Code Access"
+                                                Binding="{Binding CodeAccessDisplay}"
+                                                Width="150"
+                                                FontSize="13"/>
+                            <DataGridTemplateColumn Header="Actions" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="✏️"
+                                                    Click="Edit_Click"
+                                                    Tag="{Binding}"
+                                                    Style="{DynamicResource IconButton}"
+                                                    ToolTip="Edit"
+                                                    Width="32"
+                                                    Height="32"
+                                                    Margin="4,0"/>
+                                            <Button Content="👁️"
+                                                    Click="View_Click"
+                                                    Tag="{Binding}"
+                                                    Style="{DynamicResource IconButton}"
+                                                    ToolTip="View"
+                                                    Width="32"
+                                                    Height="32"
+                                                    Margin="4,0"/>
+                                            <Button Content="🗑️"
+                                                    Click="Delete_Click"
+                                                    Tag="{Binding}"
+                                                    Style="{DynamicResource IconButton}"
+                                                    ToolTip="Delete"
+                                                    Width="32"
+                                                    Height="32"
+                                                    Margin="4,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- List View Panel -->
+                    <components:ListViewPanel x:Name="ListPanel"
+                                              Visibility="Collapsed"
+                                              EditRequested="ListPanel_EditRequested"
+                                              ViewRequested="ListPanel_ViewRequested"
+                                              DeleteRequested="ListPanel_DeleteRequested"/>
+
+                    <!-- Kanban Board -->
+                    <components:KanbanBoard x:Name="KanbanPanel"
+                                            Visibility="Collapsed"
+                                            CardClicked="KanbanPanel_CardClicked"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

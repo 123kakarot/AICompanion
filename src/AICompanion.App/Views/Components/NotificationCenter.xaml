@@ -1,0 +1,169 @@
+<UserControl x:Class="AICompanion.App.Views.Components.NotificationCenter"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed">
+
+    <!-- Overlay + Slide-in Panel -->
+    <Grid x:Name="OverlayGrid" Background="#80000000" MouseDown="Overlay_MouseDown">
+        <!-- Notification Panel (slides in from right) -->
+        <Border x:Name="NotificationPanel"
+                Width="400"
+                HorizontalAlignment="Right"
+                Background="{DynamicResource SurfaceBrush}"
+                Effect="{StaticResource Shadow4}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Border Grid.Row="0" Background="{DynamicResource PrimaryBrush}"
+                        Padding="20,15">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🔔" FontSize="24" Margin="0,0,10,0"/>
+                            <StackPanel>
+                                <TextBlock Text="Notifications" FontSize="20" FontWeight="Bold"
+                                          Foreground="White"/>
+                                <TextBlock x:Name="TxtNotificationCount" Text="0 unread"
+                                          FontSize="12" Foreground="White" Opacity="0.8"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <Button x:Name="BtnClose" Content="✕" Click="Close_Click"
+                                Width="32" Height="32" HorizontalAlignment="Right"
+                                Background="Transparent" BorderThickness="0"
+                                Foreground="White" FontSize="18" Cursor="Hand"/>
+                    </Grid>
+                </Border>
+
+                <!-- Filter Tabs -->
+                <Border Grid.Row="1" Background="{DynamicResource MeshGradientBackground}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="0,0,0,1" Padding="15,10">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="RbAll" Content="All" GroupName="NotificationFilter"
+                                    IsChecked="True" Checked="Filter_Changed" Tag="All"
+                                    Margin="0,0,15,0" FontSize="13" Cursor="Hand"/>
+                        <RadioButton x:Name="RbUnread" Content="Unread" GroupName="NotificationFilter"
+                                    Checked="Filter_Changed" Tag="Unread"
+                                    Margin="0,0,15,0" FontSize="13" Cursor="Hand"/>
+                        <RadioButton x:Name="RbImportant" Content="Important" GroupName="NotificationFilter"
+                                    Checked="Filter_Changed" Tag="Important"
+                                    FontSize="13" Cursor="Hand"/>
+
+                        <Button Content="✓ Mark all read" Click="MarkAllRead_Click"
+                                Padding="8,4" Margin="20,0,0,0"
+                                Background="Transparent"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1" FontSize="11" Cursor="Hand"
+                                Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Notifications List -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl x:Name="NotificationsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource SurfaceBrush}"
+                                        BorderBrush="{DynamicResource BorderBrush}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="15,12"
+                                        Cursor="Hand"
+                                        MouseLeftButtonDown="Notification_Click"
+                                        Tag="{Binding}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Icon -->
+                                        <Border Grid.Column="0" Width="40" Height="40"
+                                                CornerRadius="20" VerticalAlignment="Top"
+                                                Margin="0,0,12,0">
+                                            <Border.Background>
+                                                <SolidColorBrush Opacity="0.1">
+                                                    <SolidColorBrush.Color>
+                                                        <MultiBinding Converter="{StaticResource NotificationColorConverter}">
+                                                            <Binding Path="Type"/>
+                                                        </MultiBinding>
+                                                    </SolidColorBrush.Color>
+                                                </SolidColorBrush>
+                                            </Border.Background>
+                                            <TextBlock Text="{Binding Icon}" FontSize="20"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+
+                                        <!-- Content -->
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold"
+                                                      FontSize="14" TextWrapping="Wrap"
+                                                      Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock Text="{Binding Message}" FontSize="12"
+                                                      Foreground="{DynamicResource TextSecondaryBrush}"
+                                                      TextWrapping="Wrap" Margin="0,4,0,0"
+                                                      MaxHeight="40" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock FontSize="11" Margin="0,6,0,0"
+                                                      Foreground="{DynamicResource TextTertiaryBrush}">
+                                                <Run Text="{Binding CreatedAt, StringFormat='{}{0:MMM dd, HH:mm}'}"/>
+                                                <Run Text="•"/>
+                                                <Run Text="{Binding Category}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+
+                                        <!-- Unread Indicator -->
+                                        <Ellipse Grid.Column="2" Width="8" Height="8"
+                                                Fill="#3B82F6" VerticalAlignment="Top"
+                                                Margin="8,4,0,0">
+                                            <Ellipse.Style>
+                                                <Style TargetType="Ellipse">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsRead}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Ellipse.Style>
+                                        </Ellipse>
+                                    </Grid>
+
+                                    <!-- Hover Effect -->
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Empty State -->
+                <StackPanel x:Name="EmptyState" Grid.Row="2"
+                           VerticalAlignment="Center" HorizontalAlignment="Center"
+                           Visibility="Collapsed">
+                    <TextBlock Text="✓" FontSize="64" Opacity="0.3"
+                              HorizontalAlignment="Center"
+                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="All caught up!" FontSize="18" FontWeight="SemiBold"
+                              HorizontalAlignment="Center" Margin="0,10,0,0"
+                              Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock Text="No new notifications" FontSize="13"
+                              HorizontalAlignment="Center" Margin="0,5,0,0"
+                              Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

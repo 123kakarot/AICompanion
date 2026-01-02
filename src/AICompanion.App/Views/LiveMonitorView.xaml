@@ -1,0 +1,62 @@
+<UserControl x:Class="AICompanion.App.Views.LiveMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#1A1A2E">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
+            <TextBlock Text="📺 Live AI Monitor" FontSize="28" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="● LIVE" FontSize="14" Foreground="#E74C3C" Margin="15,0,0,0" VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- Control Panel -->
+        <Border Grid.Row="1" Background="#16213E" Padding="15" CornerRadius="10" Margin="0,0,0,15">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="BtnStartMonitor" Content="▶️ Start Monitoring" Click="StartMonitor_Click"
+                        Padding="15,10" Background="#27AE60" Foreground="White" BorderThickness="0" FontSize="14" Cursor="Hand"/>
+                <Button x:Name="BtnStopMonitor" Content="⏸️ Pause" Click="StopMonitor_Click"
+                        Padding="15,10" Margin="10,0,0,0" Background="#E74C3C" Foreground="White" BorderThickness="0" FontSize="14" Cursor="Hand"/>
+                <TextBlock Text="Select Worker:" Foreground="White" VerticalAlignment="Center" Margin="20,0,10,0"/>
+                <ComboBox x:Name="WorkerSelector" Width="200" SelectionChanged="WorkerSelector_Changed"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Live Activity Display -->
+        <Border Grid.Row="2" Background="#16213E" CornerRadius="10" Padding="20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Worker Info -->
+                <Border Grid.Row="0" Background="#0F3460" Padding="15" CornerRadius="8" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtWorkerName" Text="No worker selected" FontSize="20" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock x:Name="TxtWorkerStatus" Text="Status: Idle" FontSize="14" Foreground="#95A5A6" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Activity Stream -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="ActivityPanel">
+                        <!-- Initial message -->
+                        <Border Background="#0F3460" Padding="15" CornerRadius="8" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="💡 Live Monitor Ready" FontSize="16" FontWeight="Bold" Foreground="#3498DB"/>
+                                <TextBlock Text="Select a worker and click 'Start Monitoring' to see real-time activity"
+                                          FontSize="12" Foreground="#95A5A6" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,336 @@
+<Window x:Class="AICompanion.App.Views.TaskBacklogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Task Backlog"
+        Height="700" Width="900"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Task Card Template -->
+        <DataTemplate x:Key="TaskCardTemplate">
+            <Border Background="{DynamicResource MeshGradientBackground}"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="8"
+                    BorderBrush="#E0E0E0"
+                    BorderThickness="1">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.1"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6"/>   <!-- Priority bar -->
+                        <ColumnDefinition Width="*"/>   <!-- Content -->
+                        <ColumnDefinition Width="Auto"/> <!-- Actions -->
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Priority Indicator (colored left border) -->
+                    <Border Grid.Column="0" CornerRadius="3,0,0,3">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Priority}" Value="High">
+                                        <Setter Property="Background" Value="#EF4444"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Priority}" Value="Normal">
+                                        <Setter Property="Background" Value="#3B82F6"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Priority}" Value="Low">
+                                        <Setter Property="Background" Value="#10B981"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+
+                    <!-- Content -->
+                    <StackPanel Grid.Column="1" Margin="15,0">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Description}"
+                                   FontSize="13"
+                                   Foreground="#666"
+                                   TextWrapping="Wrap"
+                                   Margin="0,5,0,10"
+                                   MaxHeight="60"
+                                   TextTrimming="CharacterEllipsis"/>
+
+                        <!-- Badges: Category, Project (if assigned) -->
+                        <StackPanel Orientation="Horizontal">
+                            <Border Background="#E3F2FD"
+                                    CornerRadius="8"
+                                    Padding="8,4">
+                                <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#1976D2"/>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Action Buttons -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="✏️"
+                                ToolTip="Edit Task"
+                                Width="36"
+                                Height="36"
+                                FontSize="16"
+                                Background="{DynamicResource MeshGradientBackground}"
+                                BorderBrush="#E0E0E0"
+                                BorderThickness="1"
+                                Margin="0,0,5,0"
+                                Cursor="Hand"
+                                Command="{Binding DataContext.EditTaskCommand,
+                                         RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}"/>
+                        <Button Content="🗑️"
+                                ToolTip="Delete Task"
+                                Width="36"
+                                Height="36"
+                                FontSize="16"
+                                Background="#FEF2F2"
+                                BorderBrush="#FCA5A5"
+                                BorderThickness="1"
+                                Cursor="Hand"
+                                Command="{Binding DataContext.DeleteTaskCommand,
+                                         RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Tab Style -->
+        <Style TargetType="TabItem">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="20,10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Border"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="0,0,0,3"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="5,0">
+                            <ContentPresenter x:Name="ContentSite"
+                                            VerticalAlignment="Center"
+                                            HorizontalAlignment="Center"
+                                            ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="#667eea"/>
+                                <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="#667eea"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="False">
+                                <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="#666"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ContentSite" Property="TextElement.Foreground" Value="#667eea"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Header (80px) -->
+            <RowDefinition Height="*"/>    <!-- TabControl -->
+            <RowDefinition Height="Auto"/> <!-- Footer (60px) -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+                Height="80"
+                Background="#667eea">
+            <Grid Margin="30,0">
+                <TextBlock Text="📋 Task Backlog"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           VerticalAlignment="Center"/>
+                <Button Content="✕"
+                        Width="32"
+                        Height="32"
+                        FontSize="18"
+                        Background="Transparent"
+                        Foreground="White"
+                        BorderThickness="0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Cursor="Hand"
+                        Click="Close_Click">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                CornerRadius="4">
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#88FFFFFF"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </Grid>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="1"
+                    Margin="20"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    SelectedIndex="{Binding SelectedTabIndex}">
+
+            <!-- Tab 1: Backlog (Pending tasks) -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Backlog (" FontSize="14"/>
+                        <TextBlock Text="{Binding BacklogCount}" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text=")" FontSize="14"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="#FAFBFC" CornerRadius="8" Margin="0,10,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding BacklogTasks}"
+                                     ItemTemplate="{StaticResource TaskCardTemplate}"
+                                     Margin="10"/>
+                    </ScrollViewer>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 2: In Progress -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="In Progress (" FontSize="14"/>
+                        <TextBlock Text="{Binding InProgressCount}" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text=")" FontSize="14"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="#FAFBFC" CornerRadius="8" Margin="0,10,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding InProgressTasks}"
+                                     ItemTemplate="{StaticResource TaskCardTemplate}"
+                                     Margin="10"/>
+                    </ScrollViewer>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 3: Completed -->
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Completed (" FontSize="14"/>
+                        <TextBlock Text="{Binding CompletedCount}" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text=")" FontSize="14"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="#FAFBFC" CornerRadius="8" Margin="0,10,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding CompletedTasks}"
+                                     ItemTemplate="{StaticResource TaskCardTemplate}"
+                                     Margin="10"/>
+                    </ScrollViewer>
+                </Border>
+            </TabItem>
+
+        </TabControl>
+
+        <!-- Footer -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource MeshGradientBackground}"
+                BorderBrush="#E0E0E0"
+                BorderThickness="0,1,0,0"
+                Padding="30,15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="🔄 Refresh"
+                        Width="110"
+                        Height="40"
+                        FontSize="14"
+                        Background="{DynamicResource MeshGradientBackground}"
+                        Foreground="#666"
+                        BorderBrush="#D0D0D0"
+                        BorderThickness="1"
+                        Margin="0,0,10,0"
+                        Cursor="Hand"
+                        Command="{Binding RefreshCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="6"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#F5F7FA"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Content="➕ New Task"
+                        Width="130"
+                        Height="40"
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Background="#667eea"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Command="{Binding NewTaskCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}"
+                                                CornerRadius="6"
+                                                Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#5568d3"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

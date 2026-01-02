@@ -1,0 +1,226 @@
+<UserControl x:Class="AICompanion.App.Views.Components.KanbanBoard"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F8F9FA">
+
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+        <Grid Margin="20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="350"/>
+                <ColumnDefinition Width="350"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Active Column -->
+            <Border Grid.Column="0" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,15,0"
+                    Effect="{StaticResource Shadow1}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Column Header -->
+                    <Border Grid.Row="0" Background="#E8F5E9" CornerRadius="6" Padding="12,8" Margin="0,0,0,15">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🚀 Active" FontSize="16" FontWeight="SemiBold" Foreground="#27AE60"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtPlanningCount" Text="0"
+                                       HorizontalAlignment="Right" FontWeight="Bold"
+                                       FontSize="14" Foreground="#27AE60"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Cards Container -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="PlanningItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource MeshGradientBackground}" BorderBrush="#E0E0E0" BorderThickness="1"
+                                            CornerRadius="6" Padding="12" Margin="0,0,0,10" Cursor="Hand"
+                                            MouseLeftButtonDown="Card_Click" Tag="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       FontSize="14" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding TeamDisplay}" FontSize="11"
+                                                       Foreground="#7F8C8D" Margin="0,5,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Border Background="#FEF5E7" CornerRadius="3" Padding="6,2" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding PriorityDisplay}" FontSize="10" Foreground="#D68910"/>
+                                                </Border>
+                                                <Border Background="#E8F5E9" CornerRadius="3" Padding="6,2">
+                                                    <TextBlock FontSize="10" Foreground="#2E7D32">
+                                                        <Run Text="{Binding TaskCount}"/>
+                                                        <Run Text=" tasks"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- On Hold Column -->
+            <Border Grid.Column="1" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,15,0"
+                    Effect="{StaticResource Shadow1}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#FFF8E1" CornerRadius="6" Padding="12,8" Margin="0,0,0,15">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⏸️ On Hold" FontSize="16" FontWeight="SemiBold" Foreground="#F57C00"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtActiveCount" Text="0"
+                                       HorizontalAlignment="Right" FontWeight="Bold"
+                                       FontSize="14" Foreground="#F57C00"/>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="ActiveItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource MeshGradientBackground}" BorderBrush="#E0E0E0" BorderThickness="1"
+                                            CornerRadius="6" Padding="12" Margin="0,0,0,10" Cursor="Hand"
+                                            MouseLeftButtonDown="Card_Click" Tag="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       FontSize="14" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding TeamDisplay}" FontSize="11"
+                                                       Foreground="#7F8C8D" Margin="0,5,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Border Background="#FEF5E7" CornerRadius="3" Padding="6,2" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding PriorityDisplay}" FontSize="10" Foreground="#D68910"/>
+                                                </Border>
+                                                <Border Background="#E8F5E9" CornerRadius="3" Padding="6,2">
+                                                    <TextBlock FontSize="10" Foreground="#2E7D32">
+                                                        <Run Text="{Binding TaskCount}"/>
+                                                        <Run Text=" tasks"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Completed Column -->
+            <Border Grid.Column="2" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15" Margin="0,0,15,0"
+                    Effect="{StaticResource Shadow1}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#E3F2FD" CornerRadius="6" Padding="12,8" Margin="0,0,0,15">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✅ Completed" FontSize="16" FontWeight="SemiBold" Foreground="#1565C0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtOnHoldCount" Text="0"
+                                       HorizontalAlignment="Right" FontWeight="Bold"
+                                       FontSize="14" Foreground="#1565C0"/>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="OnHoldItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource MeshGradientBackground}" BorderBrush="#E0E0E0" BorderThickness="1"
+                                            CornerRadius="6" Padding="12" Margin="0,0,0,10" Cursor="Hand"
+                                            MouseLeftButtonDown="Card_Click" Tag="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       FontSize="14" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding TeamDisplay}" FontSize="11"
+                                                       Foreground="#7F8C8D" Margin="0,5,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Border Background="#FEF5E7" CornerRadius="3" Padding="6,2" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding PriorityDisplay}" FontSize="10" Foreground="#D68910"/>
+                                                </Border>
+                                                <Border Background="#E8F5E9" CornerRadius="3" Padding="6,2">
+                                                    <TextBlock FontSize="10" Foreground="#2E7D32">
+                                                        <Run Text="{Binding TaskCount}"/>
+                                                        <Run Text=" tasks"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Archived Column -->
+            <Border Grid.Column="3" Background="{DynamicResource MeshGradientBackground}" CornerRadius="8" Padding="15"
+                    Effect="{StaticResource Shadow1}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="#F3E5F5" CornerRadius="6" Padding="12,8" Margin="0,0,0,15">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📦 Archived" FontSize="16" FontWeight="SemiBold" Foreground="#7B1FA2"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtCompletedCount" Text="0"
+                                       HorizontalAlignment="Right" FontWeight="Bold"
+                                       FontSize="14" Foreground="#7B1FA2"/>
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="CompletedItems">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource MeshGradientBackground}" BorderBrush="#E0E0E0" BorderThickness="1"
+                                            CornerRadius="6" Padding="12" Margin="0,0,0,10" Cursor="Hand"
+                                            MouseLeftButtonDown="Card_Click" Tag="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                       FontSize="14" Foreground="#2C3E50" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding TeamDisplay}" FontSize="11"
+                                                       Foreground="#7F8C8D" Margin="0,5,0,0"/>
+                                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                                <Border Background="#FEF5E7" CornerRadius="3" Padding="6,2" Margin="0,0,5,0">
+                                                    <TextBlock Text="{Binding PriorityDisplay}" FontSize="10" Foreground="#D68910"/>
+                                                </Border>
+                                                <Border Background="#E8F5E9" CornerRadius="3" Padding="6,2">
+                                                    <TextBlock FontSize="10" Foreground="#2E7D32">
+                                                        <Run Text="{Binding TaskCount}"/>
+                                                        <Run Text=" tasks"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>
